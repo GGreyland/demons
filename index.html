@@ -2,193 +2,182 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Охота на Демонов</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Охота на демонов</title>
+    
+    <!-- Современные шрифты с засечками -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --primary-color: #ff3333;
-            --bg-overlay: rgba(20, 5, 5, 0.85);
-            --cell-size: 42px;
+            --primary-red: #ff2222;
+            --flame-glow: #ff5500;
+            --gold: #e6b800;
+            --bg-glass: rgba(14, 4, 4, 0.78);
+            --border-glass: rgba(255, 50, 50, 0.25);
+            /* Адаптивный размер клеток */
+            --cell-size: clamp(30px, 8.6vw, 44px);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
             margin: 0;
-            padding: 10px 20px;
-            font-family: 'Courier New', Courier, monospace;
-            background-image: url('bg.jpg'); 
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            color: #fff;
+            padding: 10px;
+            font-family: 'Lora', serif;
+            background: #050101 url('bg.jpg') center/cover no-repeat fixed;
+            color: #f5e8e8;
             min-height: 100vh;
-            user-select: none;
-            box-sizing: border-box;
-            overflow-x: hidden;
-        }
-
-        /* 3-х колоночная сетка. align-items: stretch выравнивает колонки по высоте самой большой (Игры) */
-        .main-container {
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            gap: 20px;
-            width: 100%;
-            height: 100%;
-            align-items: stretch; 
-            margin-top: 10px;
-        }
-
-        /* --- ЛЕВАЯ КОЛОНКА (ПРАВИЛА) --- */
-        .sidebar-wrapper {
-            display: flex;
-            justify-content: flex-end;
-            position: relative;
-        }
-
-        .sidebar {
-            background: var(--bg-overlay);
-            border: 2px solid #551111;
-            border-radius: 10px;
-            width: 360px;
-            height: 100%; /* Занимает 100% высоты колонки */
-            transition: width 0.3s ease-in-out;
-            overflow: hidden;
-            position: relative;
-            box-sizing: border-box;
-        }
-
-        .sidebar-content {
-            width: 320px; 
-            padding: 15px 15px 15px 20px;
-            box-sizing: border-box;
-            transition: opacity 0.2s ease;
-        }
-
-        .sidebar.collapsed {
-            width: 40px; 
-        }
-
-        .sidebar.collapsed .sidebar-content {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .sidebar h2 {
-            color: var(--primary-color);
-            margin: 0 0 10px 0;
-            text-align: center;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            border-bottom: 1px solid #551111;
-            padding-bottom: 8px;
-            text-shadow: 0 0 5px #ff0000;
-            font-size: 1.1rem;
-        }
-
-        .sidebar ul {
-            padding-left: 15px;
-            margin: 0;
-            line-height: 1.4;
-            font-size: 0.85rem;
-            color: #ddd;
-        }
-
-        .sidebar li {
-            margin-bottom: 8px;
-        }
-
-        .sidebar li span {
-            color: var(--primary-color);
-            font-weight: bold;
-        }
-
-        /* Кнопка сворачивания */
-        .toggle-btn {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 40px;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            border: none;
-            border-left: 1px solid #551111;
-            color: var(--primary-color);
-            font-size: 24px;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: background 0.2s, color 0.2s;
-            outline: none;
-        }
-
-        .toggle-btn:hover {
-            background: rgba(255, 51, 51, 0.2);
-            color: #fff;
-        }
-
-        .toggle-btn span {
-            display: inline-block;
-            transition: transform 0.3s ease;
-        }
-
-        .sidebar.collapsed .toggle-btn span {
-            transform: rotate(180deg);
-        }
-
-        /* --- ЦЕНТРАЛЬНАЯ КОЛОНКА (ИГРОВАЯ ЗОНА) --- */
-        .game-area {
             display: flex;
             flex-direction: column;
             align-items: center;
-            height: fit-content; 
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
         }
 
-        .header {
-            background: var(--bg-overlay);
-            padding: 12px 15px;
-            border-bottom: 2px solid var(--primary-color);
-            border-radius: 10px;
-            text-align: center;
-            margin-bottom: 15px;
-            box-shadow: 0 0 20px var(--primary-color);
+        /* --- ФОНОВЫЕ ЭФФЕКТЫ --- */
+        /* Холст для тлеющих частиц */
+        #embersCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Вспышка красной молнии */
+        #lightningOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle, rgba(255, 30, 0, 0.8) 0%, rgba(120, 0, 0, 0.95) 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 99;
+            mix-blend-mode: color-dodge;
+            transition: opacity 0.05s ease-out;
+        }
+
+        /* --- ГЛАВНАЯ ИГРОВАЯ ЗОНА --- */
+        .game-wrapper {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             width: 100%;
-            min-width: 440px;
-            box-sizing: border-box;
+            max-width: 520px;
+        }
+
+        /* Кнопка открытия правил (Ярлык) */
+        .rules-trigger {
+            align-self: flex-start;
+            background: linear-gradient(135deg, rgba(60, 10, 10, 0.8), rgba(20, 5, 5, 0.9));
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: #ffcccc;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            padding: 8px 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rules-trigger:hover {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 15px rgba(255, 34, 34, 0.4);
+            color: #fff;
+        }
+
+        /* Верхняя панель */
+        .header-panel {
+            width: 100%;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-top: 2px solid var(--primary-red);
+            border-radius: 12px;
+            padding: 14px 16px 10px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 34, 34, 0.15);
+            margin-bottom: 14px;
         }
 
         h1 {
-            margin: 0 0 10px 0;
-            color: var(--primary-color);
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.25rem, 5vw, 1.7rem);
+            font-weight: 900;
+            letter-spacing: 3px;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            text-shadow: 0 0 10px #ff0000;
-            font-size: 1.4rem;
+            margin: 0 0 12px 0;
+            background: linear-gradient(180deg, #fff 20%, #ff5555 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(255, 34, 34, 0.5);
         }
 
-        .stats {
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+            font-weight: 700;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 50, 50, 0.15);
+            border-radius: 6px;
+            padding: 6px 4px;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 15px;
-            font-size: 0.95rem;
-            font-weight: bold;
+            flex-direction: column;
+            gap: 2px;
+            transition: all 0.3s ease;
         }
 
-        .stat-box {
-            background: rgba(0, 0, 0, 0.6);
-            padding: 6px 12px;
-            border-radius: 5px;
-            border: 1px solid #551111;
-            white-space: nowrap;
+        .stat-value {
+            font-size: 1.1em;
+            color: var(--flame-glow);
         }
 
-        .datetime {
+        .player-date {
             margin-top: 10px;
-            font-size: 0.8rem;
-            color: #888;
-            font-family: monospace;
-            border-top: 1px dashed #331111;
+            font-size: 0.7rem;
+            color: #8c7272;
+            letter-spacing: 2px;
+            font-family: 'Cinzel', serif;
+            border-top: 1px dashed rgba(255, 50, 50, 0.15);
             padding-top: 6px;
+            text-transform: uppercase;
+        }
+
+        /* --- ИГРОВОЕ ПОЛЕ И CANVAS --- */
+        .board-container {
+            position: relative;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 4px;
+            border-radius: 10px;
+            border: 2px solid #501212;
+            box-shadow: 0 0 35px rgba(255, 30, 0, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.9);
+            touch-action: manipulation;
         }
 
         .board {
@@ -196,404 +185,704 @@
             grid-template-columns: repeat(10, var(--cell-size));
             grid-template-rows: repeat(10, var(--cell-size));
             gap: 2px;
-            background: #000;
-            padding: 4px;
-            border: 3px solid #551111;
-            border-radius: 5px;
-            box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
         }
 
         .cell {
-            background: rgba(40, 10, 10, 0.8);
-            border: 1px solid #441111;
+            background: rgba(28, 8, 8, 0.7);
+            border: 1px solid rgba(80, 20, 20, 0.6);
+            border-radius: 3px;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 22px;
+            font-size: calc(var(--cell-size) * 0.48);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: background 0.2s, box-shadow 0.2s;
+            position: relative;
         }
 
-        .cell:hover:not(.hit):not(.miss) {
-            background: rgba(100, 20, 20, 0.8);
-            box-shadow: inset 0 0 10px var(--primary-color);
+        .cell:hover:not(.burned):not(.demon-caught) {
+            background: rgba(90, 20, 20, 0.8);
         }
 
-        .cell.seal {
-            background: rgba(80, 0, 0, 0.9);
-            box-shadow: inset 0 0 15px #ff0000;
-            text-shadow: 0 0 10px #ff0000;
+        .cell.vertex {
+            background: radial-gradient(circle, #600 0%, #200 100%) !important;
+            box-shadow: 0 0 12px var(--flame-glow), inset 0 0 8px #ffaa00;
+            color: var(--gold);
+            font-size: calc(var(--cell-size) * 0.55);
+            border-color: var(--gold);
         }
 
-        .cell.hit {
-            background: rgba(255, 50, 0, 0.3);
-            animation: shake 0.4s ease-in-out;
+        .cell.clue {
+            color: #ffa550;
+            filter: drop-shadow(0 0 5px rgba(255, 120, 0, 0.6));
+        }
+
+        .cell.demon-caught {
+            background: radial-gradient(circle, rgba(255, 60, 0, 0.5), rgba(80, 0, 0, 0.8));
             border-color: #ffaa00;
-            box-shadow: inset 0 0 20px #ffaa00;
+            box-shadow: inset 0 0 15px #ff5500;
             cursor: default;
         }
 
-        .cell.miss {
-            background: rgba(30, 30, 30, 0.9);
-            color: #555;
+        .cell.burned {
+            background: rgba(15, 15, 15, 0.85);
+            border-color: #261010;
             cursor: default;
         }
 
-        .cell.revealed-demon {
-            background: rgba(100, 0, 0, 0.5);
-            opacity: 0.5;
+        .cell.missed-demon {
+            background: rgba(120, 0, 0, 0.4);
+            opacity: 0.65;
             cursor: default;
         }
 
-        .controls {
-            margin-top: 15px;
+        /* Полотно огненных нитей */
+        #ritualCanvas {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            pointer-events: none;
+        }
+
+        /* --- СООБЩЕНИЯ И КНОПКИ --- */
+        #message {
+            margin: 12px 0 10px;
+            font-size: clamp(0.85rem, 3vw, 1.05rem);
+            font-weight: 500;
+            font-style: italic;
+            color: #ffcc66;
+            text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+            min-height: 24px;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        .action-bar {
             display: flex;
-            gap: 20px;
+            gap: 12px;
+            width: 100%;
+            justify-content: center;
         }
 
-        button {
-            background: #330000;
-            color: #ffdddd;
-            border: 2px solid var(--primary-color);
-            padding: 12px 25px;
-            font-size: 1.1rem;
-            font-family: inherit;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 5px;
+        button.btn-primary {
+            background: linear-gradient(180deg, #600c0c 0%, #250202 100%);
+            color: #fff;
+            border: 1px solid var(--primary-red);
+            padding: 12px 20px;
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.75rem, 2.8vw, 0.95rem);
+            font-weight: 700;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            transition: 0.3s;
-            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            cursor: pointer;
+            border-radius: 6px;
+            box-shadow: 0 0 15px rgba(255, 34, 34, 0.3), inset 0 0 8px rgba(255, 60, 0, 0.2);
+            transition: all 0.25s ease;
+            flex: 1;
+            max-width: 220px;
         }
 
-        button:hover:not(:disabled) {
-            background: var(--primary-color);
-            color: #000;
-            box-shadow: 0 0 20px var(--primary-color);
+        button.btn-primary:hover:not(:disabled) {
+            background: linear-gradient(180deg, #901515 0%, #450505 100%);
+            box-shadow: 0 0 25px rgba(255, 60, 0, 0.6);
+            transform: translateY(-1px);
         }
 
-        button:disabled {
-            border-color: #555;
-            color: #555;
-            background: #222;
+        button.btn-primary:disabled {
+            border-color: #443030;
+            color: #665050;
+            background: #180808;
             cursor: not-allowed;
             box-shadow: none;
+            transform: none;
         }
 
-        #message {
-            margin-top: 15px;
-            font-size: 1.1rem;
-            font-weight: bold;
+        button.btn-secondary {
+            background: rgba(20, 5, 5, 0.6);
+            color: #bbb;
+            border: 1px solid rgba(255, 50, 50, 0.3);
+            padding: 12px 16px;
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.75rem, 2.8vw, 0.95rem);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        button.btn-secondary:hover {
             color: #fff;
-            text-shadow: 0 0 5px #000;
-            height: 25px;
-            text-align: center;
+            border-color: var(--primary-red);
+            background: rgba(40, 10, 10, 0.8);
         }
 
-        /* --- ПРАВАЯ КОЛОНКА (БАЛАНСИР) --- */
-        .empty-balancer {
-            width: 100%;
+        /* --- ВЫДВИЖНАЯ ПАНЕЛЬ ПРАВИЛ (DRAWER) --- */
+        .drawer-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .drawer-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .rules-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: min(380px, 85vw);
+            height: 100vh;
+            background: linear-gradient(160deg, rgba(25, 6, 6, 0.97) 0%, rgba(10, 2, 2, 0.99) 100%);
+            border-right: 2px solid var(--primary-red);
+            box-shadow: 15px 0 40px rgba(0, 0, 0, 0.9);
+            z-index: 101;
+            transform: translateX(-100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .rules-drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 50, 50, 0.3);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .drawer-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ff4444;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.4);
+        }
+
+        .close-drawer-btn {
+            background: none;
+            border: none;
+            color: #8c7272;
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0 5px;
+        }
+
+        .close-drawer-btn:hover {
+            color: #fff;
+        }
+
+        .rules-drawer ul {
+            padding-left: 20px;
+            margin: 0;
+            line-height: 1.6;
+            font-size: 0.92rem;
+            color: #d8c4c4;
+        }
+
+        .rules-drawer li {
+            margin-bottom: 14px;
+        }
+
+        .rules-drawer li strong {
+            color: #ffa550;
+            font-family: 'Cinzel', serif;
+            font-size: 0.95em;
+            letter-spacing: 0.5px;
+        }
+
+        /* Эффект легкой тряски при ударе молнии */
+        .screen-shake {
+            animation: shake 0.25s cubic-bezier(.36,.07,.19,.97) both;
         }
 
         @keyframes shake {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.2); }
-            100% { transform: scale(1); }
-        }
-
-        /* Адаптация для экранов */
-        @media (max-width: 1100px) {
-            .main-container {
-                grid-template-columns: 1fr;
-                justify-items: center;
-            }
-            .sidebar-wrapper {
-                justify-content: center;
-                width: 100%;
-            }
-            .sidebar {
-                width: 100%;
-                max-width: 500px;
-                height: auto;
-            }
-            .sidebar.collapsed {
-                width: 100%;
-                height: 40px;
-            }
-            .sidebar-content {
-                width: 100%;
-            }
-            .toggle-btn {
-                width: 100%;
-                height: 40px;
-                border-left: none;
-                border-bottom: 1px solid #551111;
-            }
-            .sidebar.collapsed .toggle-btn span {
-                transform: rotate(90deg); 
-            }
-            .toggle-btn span {
-                transform: rotate(-90deg);
-            }
-            .empty-balancer { display: none; }
-            :root { --cell-size: 38px; }
+            10%, 90% { transform: translate3d(-2px, 1px, 0); }
+            20%, 80% { transform: translate3d(2px, -2px, 0); }
+            30%, 50%, 70% { transform: translate3d(-3px, 2px, 0); }
+            40%, 60% { transform: translate3d(3px, -1px, 0); }
         }
     </style>
 </head>
 <body>
 
-    <div class="main-container">
+    <!-- Слой тлеющих частиц и молнии -->
+    <canvas id="embersCanvas"></canvas>
+    <div id="lightningOverlay"></div>
+
+    <!-- ВЫДВИЖНАЯ ПАНЕЛЬ ПРАВИЛ -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleRules(false)"></div>
+    <aside class="rules-drawer" id="rulesDrawer">
+        <div class="drawer-header">
+            <h2 class="drawer-title">ПРАВИЛА ОХОТЫ</h2>
+            <button class="close-drawer-btn" onclick="toggleRules(false)">&times;</button>
+        </div>
+        <ul>
+            <li>На мосту затаились <strong>12 демонов</strong> (по одному в клетке).</li>
+            <li>Вам предстоит <strong>очертить ритуальный контур</strong>: нажимайте на клетки, чтобы установить от 3 до 6 печатей ⛧.</li>
+            <li>Между установленными печатями вспыхивают <strong>огненные цепи</strong>, замыкающие пространство.</li>
+            <li><strong>Предел концентрации</strong>: площадь ритуала не может превышать <strong>24 клетки</strong> за один обряд.</li>
+            <li><strong>♨️ Следы серы</strong>: ценная зацепка! Демон всегда скрывается в одной из соседних клеток вокруг этого знака.</li>
+            <li>Нажмите <strong>«ЗАМКНУТЬ РИТУАЛ»</strong>: святое пламя выжжет всё внутри круга и изгонит попавших туда тварей.</li>
+            <li>В Вашем распоряжении всего <strong>3 ритуала</strong> на всю охоту.</li>
+        </ul>
+    </aside>
+
+    <!-- ОСНОВНАЯ ЗОНА -->
+    <div class="game-wrapper" id="gameWrapper">
         
-        <!-- ЛЕВАЯ КОЛОНКА: ИНСТРУКЦИЯ С КНОПКОЙ -->
-        <div class="sidebar-wrapper">
-            <aside class="sidebar" id="sidebar">
-                <div class="sidebar-content">
-                    <h2>Памятка демонолога</h2>
-                    <ul>
-                        <li>На поле скрываются <span>20 демонов</span> разных размеров (1шт-4кл, 2шт-3кл, 3шт-2кл, 4шт-1кл).</li>
-                        <li>Они располагаются по правилам "Морского боя": по прямой линии, и <span>никогда не соприкасаются</span> друг с другом.</li>
-                        <li>У вас есть <span>50 ловушек</span> для поиска.</li>
-                        <li>Кликайте по клеткам, чтобы установить ловушки ⛧.</li>
-                        <li>Нажмите <span>"ПРОВЕРИТЬ"</span>, чтобы активировать установленные ловушки.</li>
-                        <li>👹 — Попадание!<br>💨 — Промах...</li>
-                        <li>Вы можете расставлять и проверять ловушки <span>в любой момент</span> (по одной или сразу несколько), пока они не закончатся.</li>
-                    </ul>
+        <button class="rules-trigger" onclick="toggleRules(true)">
+            <span>📜</span> ПРАВИЛА ОХОТЫ
+        </button>
+
+        <header class="header-panel">
+            <h1>ОХОТА НА ДЕМОНОВ</h1>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span style="color: #997777;">ИЗГНАНО</span>
+                    <span class="stat-value" id="caughtVal">0 / 12</span>
                 </div>
-                <!-- Кнопка для сворачивания -->
-                <button class="toggle-btn" onclick="toggleSidebar()">
-                    <span id="toggle-icon">❮</span>
-                </button>
-            </aside>
+                <div class="stat-card">
+                    <span style="color: #997777;">РИТУАЛЫ</span>
+                    <span class="stat-value" id="ritualsVal">3 / 3</span>
+                </div>
+                <div class="stat-card" id="areaCard">
+                    <span style="color: #997777;">ПЛОЩАДЬ</span>
+                    <span class="stat-value" id="areaVal">0 / 24</span>
+                </div>
+            </div>
+            <div class="player-date" id="playerDate">Загрузка даты...</div>
+        </header>
+
+        <div class="board-container" id="boardContainer">
+            <div class="board" id="board"></div>
+            <canvas id="ritualCanvas"></canvas>
         </div>
 
-        <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА: ИГРА -->
-        <main class="game-area">
-            <div class="header">
-                <h1>Охота на Демонов</h1>
-                <div class="stats">
-                    <div class="stat-box" style="color: #ffaa00;">Поймано: <span id="caught">0</span>/20</div>
-                    <div class="stat-box">Осталось ловушек: <span id="traps">30</span></div>
-                </div>
-                <!-- Только дата без лишних слов -->
-                <div class="datetime" id="datetime">Загрузка...</div>
-            </div>
+        <div id="message">Установите от 3 до 6 печатей, чтобы очертить зону</div>
 
-            <div class="board" id="board"></div>
+        <div class="action-bar">
+            <button class="btn-primary" id="castBtn" onclick="executeRitual()" disabled>Замкнуть ритуал</button>
+            <button class="btn-secondary" id="clearBtn" onclick="clearCurrentVertices()">Сбросить</button>
+            <button class="btn-primary" id="restartBtn" onclick="initGame()" style="display: none;">Новая охота</button>
+        </div>
 
-            <div id="message">Расставляйте ловушки и жмите "Проверить"</div>
-
-            <div class="controls">
-                <button id="checkBtn" onclick="checkTraps()">Проверить</button>
-                <button id="restartBtn" onclick="initGame()" style="display: none;">Новая игра</button>
-            </div>
-        </main>
-
-        <!-- ПРАВАЯ КОЛОНКА: ПУСТОТА ДЛЯ ЦЕНТРОВКИ -->
-        <div class="empty-balancer"></div>
-        
     </div>
 
     <script>
-        // --- СВОРАЧИВАНИЕ ПРАВИЛ ---
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            sidebar.classList.toggle('collapsed');
-        }
-
-        // --- ТОЛЬКО ДАТА ---
-        function updateDate() {
-            const now = new Date();
-            const dateOptions = { day: '2-digit', month: '2-digit', year: 'numeric' };
-            // Выведет только дату, например: 14.10.2023
-            document.getElementById('datetime').innerText = now.toLocaleDateString('ru-RU', dateOptions);
-        }
-        // Запускаем обновление раз в минуту
-        setInterval(updateDate, 60000);
-        updateDate(); 
-
-        // --- ЛОГИКА ИГРЫ ---
         const boardSize = 10;
+        const maxAreaAllowed = 24;
+        const totalRituals = 3;
+        const totalDemons = 12;
+
         let board = []; 
-        
-        let availableTraps = 30;
-        let activeTraps = []; 
+        let clues = []; 
+        let vertices = []; 
+        let ritualsLeft = totalRituals;
         let demonsCaught = 0;
-        const totalDemons = 20; 
         let isGameOver = false;
-        
-        const demonSizes = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
 
         const boardElement = document.getElementById('board');
-        const trapsElement = document.getElementById('traps');
-        const caughtElement = document.getElementById('caught');
-        const messageElement = document.getElementById('message');
-        const checkBtn = document.getElementById('checkBtn');
+        const boardContainer = document.getElementById('boardContainer');
+        const canvas = document.getElementById('ritualCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const caughtEl = document.getElementById('caughtVal');
+        const ritualsEl = document.getElementById('ritualsVal');
+        const areaEl = document.getElementById('areaVal');
+        const areaCard = document.getElementById('areaCard');
+        const messageEl = document.getElementById('message');
+        const castBtn = document.getElementById('castBtn');
+        const clearBtn = document.getElementById('clearBtn');
         const restartBtn = document.getElementById('restartBtn');
 
+        // --- УПРАВЛЕНИЕ ВЫДВИЖНОЙ ПАНЕЛЬЮ ---
+        function toggleRules(open) {
+            document.getElementById('rulesDrawer').classList.toggle('open', open);
+            document.getElementById('drawerBackdrop').classList.toggle('active', open);
+        }
+
+        // --- ТЕКУЩАЯ ДАТА ИГРОКА ---
+        function setPlayerDate() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            document.getElementById('playerDate').innerText = `Дата охоты: ${dateStr}`;
+        }
+
+        // --- ИНИЦИАЛИЗАЦИЯ ИГРЫ ---
         function initGame() {
             board = Array(boardSize * boardSize).fill(0);
-            availableTraps = 50;
-            activeTraps = [];
+            clues = [];
+            vertices = [];
+            ritualsLeft = totalRituals;
             demonsCaught = 0;
             isGameOver = false;
-            
+
+            castBtn.style.display = 'block';
+            castBtn.disabled = true;
+            clearBtn.style.display = 'block';
+            restartBtn.style.display = 'none';
+
+            setMessage("Установите от 3 до 6 печатей, чтобы очертить зону", "#ffcc66");
+
+            renderBoard();
+            placeDemons();
+            generateClues();
+            resizeCanvas();
             updateUI();
-            messageElement.innerText = "Расставляйте ловушки и жмите \"Проверить\"";
-            messageElement.style.color = "#fff";
-            
-            checkBtn.style.display = "block";
-            checkBtn.innerText = "Проверить";
-            checkBtn.disabled = true;
-            restartBtn.style.display = "none";
-            
+            drawCanvas();
+            setPlayerDate();
+        }
+
+        function renderBoard() {
             boardElement.innerHTML = '';
             for (let i = 0; i < boardSize * boardSize; i++) {
                 const cell = document.createElement('div');
                 cell.classList.add('cell');
                 cell.dataset.index = i;
-                cell.addEventListener('click', () => toggleTrap(i));
+                cell.addEventListener('click', () => onCellClick(i));
                 boardElement.appendChild(cell);
             }
-
-            placeDemons();
-        }
-
-        function canPlace(index, size, isHorizontal) {
-            let row = Math.floor(index / boardSize);
-            let col = index % boardSize;
-
-            if (isHorizontal && col + size > boardSize) return false;
-            if (!isHorizontal && row + size > boardSize) return false;
-
-            for (let i = 0; i < size; i++) {
-                let r = row + (isHorizontal ? 0 : i);
-                let c = col + (isHorizontal ? i : 0);
-
-                for (let dr = -1; dr <= 1; dr++) {
-                    for (let dc = -1; dc <= 1; dc++) {
-                        let nr = r + dr;
-                        let nc = c + dc;
-                        if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize) {
-                            if (board[nr * boardSize + nc] === 1) return false;
-                        }
-                    }
-                }
-            }
-            return true;
         }
 
         function placeDemons() {
-            demonSizes.forEach(size => {
-                let placed = false;
-                while (!placed) {
-                    let isHorizontal = Math.random() > 0.5;
-                    let index = Math.floor(Math.random() * (boardSize * boardSize));
-                    
-                    if (canPlace(index, size, isHorizontal)) {
-                        let row = Math.floor(index / boardSize);
-                        let col = index % boardSize;
-                        for (let i = 0; i < size; i++) {
-                            let r = row + (isHorizontal ? 0 : i);
-                            let c = col + (isHorizontal ? i : 0);
-                            board[r * boardSize + c] = 1;
+            let placed = 0;
+            while (placed < totalDemons) {
+                let idx = Math.floor(Math.random() * (boardSize * boardSize));
+                if (board[idx] === 0) {
+                    board[idx] = 1;
+                    placed++;
+                }
+            }
+        }
+
+        function generateClues() {
+            let demonIndices = [];
+            board.forEach((val, i) => { if(val === 1) demonIndices.push(i); });
+            demonIndices.sort(() => Math.random() - 0.5);
+
+            for (let i = 0; i < 6; i++) {
+                let dIdx = demonIndices[i];
+                let r = Math.floor(dIdx / boardSize);
+                let c = dIdx % boardSize;
+
+                let neighbors = [];
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        let nr = r + dr, nc = c + dc;
+                        let nIdx = nr * boardSize + nc;
+                        if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize && board[nIdx] === 0) {
+                            neighbors.push(nIdx);
                         }
-                        placed = true;
                     }
                 }
+                if (neighbors.length > 0) {
+                    let clueIdx = neighbors[Math.floor(Math.random() * neighbors.length)];
+                    if (!clues.includes(clueIdx)) {
+                        clues.push(clueIdx);
+                        const cell = boardElement.children[clueIdx];
+                        cell.innerText = "♨️";
+                        cell.classList.add('clue');
+                    }
+                }
+            }
+        }
+
+        // Синхронизация холста с размерами сетки в реальных пикселях
+        function resizeCanvas() {
+            canvas.width = boardElement.clientWidth;
+            canvas.height = boardElement.clientHeight;
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            drawCanvas();
+        });
+
+        // --- ВЗАИМОДЕЙСТВИЕ С КЛЕТКАМИ ---
+        function onCellClick(index) {
+            if (isGameOver) return;
+            if (board[index] === 2) return; 
+
+            const x = index % boardSize;
+            const y = Math.floor(index / boardSize);
+            const existingIdx = vertices.findIndex(v => v.index === index);
+
+            if (existingIdx !== -1) {
+                vertices.splice(existingIdx, 1);
+                boardElement.children[index].classList.remove('vertex');
+                boardElement.children[index].innerText = clues.includes(index) ? "♨️" : "";
+            } else {
+                if (vertices.length >= 6) {
+                    setMessage("Вы не можете использовать более 6 печатей за раз!", "#ff4444");
+                    return;
+                }
+                vertices.push({ x, y, index });
+                boardElement.children[index].classList.add('vertex');
+                boardElement.children[index].innerText = "⛧";
+            }
+
+            drawCanvas();
+            updateUI();
+        }
+
+        // Вычисление площади контура
+        function calculatePolygonArea(pts) {
+            if (pts.length < 3) return 0;
+            let area = 0;
+            for (let i = 0; i < pts.length; i++) {
+                let j = (i + 1) % pts.length;
+                area += pts[i].x * pts[j].y;
+                area -= pts[j].x * pts[i].y;
+            }
+            return Math.abs(area) / 2;
+        }
+
+        function isPointInPolygon(px, py, pts) {
+            let inside = false;
+            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+                let xi = pts[i].x, yi = pts[i].y;
+                let xj = pts[j].x, yj = pts[j].y;
+                let intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        // Точное наложение линий по центрам DOM-клеток
+        function drawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (vertices.length === 0) return;
+
+            const pixelPts = vertices.map(v => {
+                const cell = boardElement.children[v.index];
+                return {
+                    px: cell.offsetLeft + cell.offsetWidth / 2,
+                    py: cell.offsetTop + cell.offsetHeight / 2
+                };
+            });
+
+            const area = calculatePolygonArea(vertices);
+            const isValid = vertices.length >= 3 && area <= maxAreaAllowed;
+
+            ctx.beginPath();
+            ctx.moveTo(pixelPts[0].px, pixelPts[0].py);
+            for (let i = 1; i < pixelPts.length; i++) {
+                ctx.lineTo(pixelPts[i].px, pixelPts[i].py);
+            }
+
+            if (vertices.length >= 3) {
+                ctx.closePath();
+                ctx.fillStyle = isValid ? "rgba(255, 40, 0, 0.28)" : "rgba(100, 100, 100, 0.25)";
+                ctx.fill();
+            }
+
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = isValid ? "#ff4400" : "#666666";
+            ctx.shadowColor = isValid ? "#ff2200" : "transparent";
+            ctx.shadowBlur = 12;
+            ctx.stroke();
+
+            pixelPts.forEach(pt => {
+                ctx.beginPath();
+                ctx.arc(pt.px, pt.py, 5, 0, Math.PI * 2);
+                ctx.fillStyle = "#ffcc00";
+                ctx.fill();
             });
         }
 
-        function toggleTrap(index) {
-            if (isGameOver) return;
-            if (board[index] === 2 || board[index] === 3) return;
+        function executeRitual() {
+            if (vertices.length < 3 || isGameOver) return;
+            const area = calculatePolygonArea(vertices);
+            if (area > maxAreaAllowed) return;
 
-            const cell = boardElement.children[index];
-            const trapIndex = activeTraps.indexOf(index);
+            let caughtThisTurn = 0;
 
-            if (trapIndex > -1) {
-                activeTraps.splice(trapIndex, 1);
-                availableTraps++;
-                cell.classList.remove('seal');
-                cell.innerText = "";
-            } else {
-                if (availableTraps > 0) {
-                    activeTraps.push(index);
-                    availableTraps--;
-                    cell.classList.add('seal');
-                    cell.innerText = "⛧";
-                } else {
-                    messageElement.innerText = "У Вас не осталось ловушек!";
-                    messageElement.style.color = "#ff3333";
-                    setTimeout(() => {
-                        if(!isGameOver) {
-                            messageElement.innerText = "Жмите \"Проверить\"";
-                            messageElement.style.color = "#fff";
+            for (let y = 0; y < boardSize; y++) {
+                for (let x = 0; x < boardSize; x++) {
+                    const idx = y * boardSize + x;
+                    if (isPointInPolygon(x + 0.5, y + 0.5, vertices)) {
+                        const cell = boardElement.children[idx];
+                        if (board[idx] === 1) {
+                            board[idx] = 2;
+                            cell.className = "cell demon-caught";
+                            cell.innerText = "👹";
+                            demonsCaught++;
+                            caughtThisTurn++;
+                        } else if (board[idx] === 0) {
+                            board[idx] = 3;
+                            cell.className = "cell burned";
+                            if (!clues.includes(idx)) cell.innerText = "🔥";
                         }
-                    }, 1500);
+                    }
                 }
             }
 
-            updateUI();
-            checkBtn.disabled = activeTraps.length === 0;
-        }
-
-        function checkTraps() {
-            if (isGameOver || activeTraps.length === 0) return;
-            
-            let hitsThisCheck = 0;
-
-            activeTraps.forEach(index => {
-                const cell = boardElement.children[index];
-                if (board[index] === 1) {
-                    board[index] = 2; 
-                    cell.classList.remove('seal');
-                    cell.classList.add('hit');
-                    cell.innerText = "👹";
-                    demonsCaught++;
-                    hitsThisCheck++;
-                } else {
-                    board[index] = 3; 
-                    cell.classList.remove('seal');
-                    cell.classList.add('miss');
-                    cell.innerText = "💨";
-                }
-            });
-
-            activeTraps = []; 
-            updateUI();
+            ritualsLeft--;
+            clearCurrentVertices(false);
 
             if (demonsCaught === totalDemons) {
-                endGame("Победа! Все демоны пойманы!", "#00ff00");
-            } else if (availableTraps === 0) {
-                endGame(`Ловушки закончились! Поймано ${demonsCaught} из ${totalDemons} демонов.`, "#ff3333");
+                endGame("Великий триумф! Вам удалось изгнать всех демонов!", "#00ff88");
+            } else if (ritualsLeft === 0) {
+                endGame(`Ритуалы исчерпаны! Вам удалось поймать ${demonsCaught} из ${totalDemons} демонов.`, "#ffaa00");
             } else {
-                messageElement.innerText = `Поймано: +${hitsThisCheck}! Расставляйте дальше.`;
-                messageElement.style.color = hitsThisCheck > 0 ? "#ffaa00" : "#aaa";
-                checkBtn.disabled = true;
+                setMessage(`Обряд свершён! Изгнано демонов: ${caughtThisTurn}`, caughtThisTurn > 0 ? "#ffaa00" : "#a88");
             }
+
+            updateUI();
         }
 
-        function endGame(message, color) {
-            isGameOver = true;
-            messageElement.innerText = message;
-            messageElement.style.color = color;
-            
-            for (let i = 0; i < boardSize * boardSize; i++) {
-                if (board[i] === 1) {
-                    const cell = boardElement.children[i];
-                    cell.classList.add('revealed-demon');
-                    cell.innerText = "👿";
+        function clearCurrentVertices(needUpdate = true) {
+            vertices.forEach(v => {
+                const cell = boardElement.children[v.index];
+                cell.classList.remove('vertex');
+                if (board[v.index] === 2) {
+                    cell.innerText = "👹";
+                } else if (board[v.index] === 3) {
+                    cell.innerText = clues.includes(v.index) ? "♨️" : "🔥";
+                } else {
+                    cell.innerText = clues.includes(v.index) ? "♨️" : "";
                 }
-            }
-
-            checkBtn.style.display = "none";
-            restartBtn.style.display = "block";
+            });
+            vertices = [];
+            drawCanvas();
+            if (needUpdate) updateUI();
         }
 
         function updateUI() {
-            trapsElement.innerText = availableTraps;
-            caughtElement.innerText = demonsCaught;
+            caughtEl.innerText = `${demonsCaught} / ${totalDemons}`;
+            ritualsEl.innerText = `${ritualsLeft} / ${totalRituals}`;
+
+            const area = Math.round(calculatePolygonArea(vertices));
+            areaEl.innerText = `${area} / ${maxAreaAllowed}`;
+
+            if (area > maxAreaAllowed) {
+                areaCard.style.borderColor = "var(--primary-red)";
+                areaEl.style.color = "var(--primary-red)";
+                setMessage("Площадь слишком велика! Вам не хватит сил удержать круг.", "#ff4444");
+                castBtn.disabled = true;
+            } else {
+                areaCard.style.borderColor = "rgba(255, 50, 50, 0.15)";
+                areaEl.style.color = "var(--flame-glow)";
+                castBtn.disabled = vertices.length < 3 || isGameOver;
+                if (vertices.length >= 3 && !isGameOver) {
+                    setMessage("Ритуал стабилен. Нажимайте «Замкнуть ритуал»!", "#ffaa00");
+                }
+            }
         }
+
+        function setMessage(txt, color) {
+            messageEl.innerText = txt;
+            messageEl.style.color = color;
+        }
+
+        function endGame(msg, color) {
+            isGameOver = true;
+            setMessage(msg, color);
+            castBtn.style.display = 'none';
+            clearBtn.style.display = 'none';
+            restartBtn.style.display = 'block';
+
+            board.forEach((val, idx) => {
+                if (val === 1) {
+                    const cell = boardElement.children[idx];
+                    cell.className = "cell missed-demon";
+                    cell.innerText = "👿";
+                }
+            });
+        }
+
+        // --- АТМОСФЕРНЫЕ ЭФФЕКТЫ: МОЛНИИ И ТЛЕЮЩИЙ ПЕПЕЛ ---
+        // 1. Красные молнии
+        const lightningOverlay = document.getElementById('lightningOverlay');
+        const gameWrapper = document.getElementById('gameWrapper');
+
+        function triggerLightning() {
+            // Двойная вспышка молнии
+            lightningOverlay.style.opacity = '0.9';
+            gameWrapper.classList.add('screen-shake');
+            
+            setTimeout(() => {
+                lightningOverlay.style.opacity = '0.2';
+                setTimeout(() => {
+                    lightningOverlay.style.opacity = '0.7';
+                    setTimeout(() => {
+                        lightningOverlay.style.opacity = '0';
+                        gameWrapper.classList.remove('screen-shake');
+                    }, 80);
+                }, 50);
+            }, 60);
+
+            // Следующая молния через случайный промежуток (10-25 сек)
+            const nextStrike = Math.random() * 15000 + 10000;
+            setTimeout(triggerLightning, nextStrike);
+        }
+        setTimeout(triggerLightning, 6000);
+
+        // 2. Частицы тлеющего пепла
+        const embersCanvas = document.getElementById('embersCanvas');
+        const embersCtx = embersCanvas.getContext('2d');
+        let embers = [];
+
+        function resizeEmbers() {
+            embersCanvas.width = window.innerWidth;
+            embersCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeEmbers);
+        resizeEmbers();
+
+        for (let i = 0; i < 35; i++) {
+            embers.push({
+                x: Math.random() * embersCanvas.width,
+                y: Math.random() * embersCanvas.height,
+                size: Math.random() * 2.5 + 1,
+                speedY: Math.random() * 0.7 + 0.3,
+                speedX: (Math.random() - 0.5) * 0.5,
+                opacity: Math.random() * 0.6 + 0.2
+            });
+        }
+
+        function animateEmbers() {
+            embersCtx.clearRect(0, 0, embersCanvas.width, embersCanvas.height);
+            embers.forEach(e => {
+                e.y -= e.speedY;
+                e.x += e.speedX;
+                if (e.y < -10) {
+                    e.y = embersCanvas.height + 10;
+                    e.x = Math.random() * embersCanvas.width;
+                }
+                embersCtx.beginPath();
+                embersCtx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+                embersCtx.fillStyle = `rgba(255, ${Math.floor(Math.random()*80 + 40)}, 0, ${e.opacity})`;
+                embersCtx.shadowBlur = 6;
+                embersCtx.shadowColor = "#ff3300";
+                embersCtx.fill();
+            });
+            requestAnimationFrame(animateEmbers);
+        }
+        animateEmbers();
 
         window.onload = initGame;
     </script>
